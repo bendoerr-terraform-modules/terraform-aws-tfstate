@@ -13,27 +13,28 @@ import (
 )
 
 func TestSimple(t *testing.T) {
+	ctx := context.Background()
 	rootFolder := "../"
 	terraformFolderRelativeToRoot := "examples/simple"
 
 	tempTestFolder := test_structure.CopyTerraformFolderToTemp(t, rootFolder, terraformFolderRelativeToRoot)
 
-	rndns := strings.ToLower(random.UniqueId())
+	rndns := strings.ToLower(random.UniqueID())
 
 	terraformOptions := &terraform.Options{
 		// The path to where our Terraform code is located
 		TerraformDir: tempTestFolder,
-		Upgrade:      true,
+		Upgrade:      false,
 		Vars: map[string]interface{}{
 			"namespace": rndns,
 		},
 	}
 
 	// At the end of the test, run `terraform destroy` to clean up any resources that were created
-	defer terraform.Destroy(t, terraformOptions)
+	defer terraform.DestroyContext(t, ctx, terraformOptions)
 
 	// This will run `terraform init` and `terraform apply` and fail the test if there are any errors
-	terraform.InitAndApply(t, terraformOptions)
+	terraform.InitAndApplyContext(t, ctx, terraformOptions)
 
 	// AWS Session
 	_, err := config.LoadDefaultConfig(
